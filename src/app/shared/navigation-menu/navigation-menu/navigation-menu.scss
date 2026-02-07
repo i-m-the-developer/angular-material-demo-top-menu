@@ -1,0 +1,277 @@
+.app-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  height: 64px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 1000;
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  color: white;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  
+  .nav-item {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    mat-icon {
+      font-size: 18px;
+      height: 18px;
+      width: 18px;
+      margin-left: 0;
+      opacity: 0.8;
+      order: 2;
+    }
+  }
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: white;
+  
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.sidebar-container {
+  flex: 1;
+  height: calc(100vh - 64px);
+}
+
+.search-sidebar {
+  width: 100%; /* Full width when open */
+  max-width: 320px; /* Maximum width limit */
+  background: #fafafa;
+  border-right: 1px solid #e0e0e0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  position: relative; /* Ensure proper positioning */
+  
+  mat-toolbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    color: white;
+    background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+    flex-shrink: 0;
+  }
+}
+
+// Material Design sidenav overrides
+::ng-deep .mat-sidenav {
+  width: 100% !important;
+  max-width: 320px !important;
+  background: #fafafa !important;
+  border-right: 1px solid #e0e0e0 !important;
+}
+
+::ng-deep .mat-sidenav-content {
+  background: #f5f5f5 !important;
+}
+
+.search-content {
+  padding: 16px;
+  overflow-y: auto; /* Enable vertical scrolling */
+  flex: 1; /* Allow content area to grow and scroll */
+  
+  h3 {
+    margin: 0 0 16px 0;
+    color: #333;
+    font-size: 18px;
+    font-weight: 500;
+    position: sticky; /* Keep header visible while scrolling */
+    top: 0;
+    background: #fafafa;
+    padding-bottom: 8px;
+    z-index: 1;
+  }
+  
+  .search-field {
+    width: 100%;
+    margin-bottom: 12px; /* Reduced spacing for more fields */
+    
+    /* Make form fields more compact */
+    ::ng-deep .mat-form-field-wrapper {
+      margin-bottom: 0;
+    }
+    
+    ::ng-deep .mat-form-field-appearance-outline {
+      .mat-form-field-outline-thick {
+        color: #e0e0e0;
+      }
+    }
+    
+    ::ng-deep .mat-form-field-infix {
+      padding-top: 0.84375em;
+      padding-bottom: 0.84375em;
+    }
+  }
+  
+  .search-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    margin-bottom: 16px; /* Add bottom margin */
+    position: sticky; /* Keep actions visible while scrolling */
+    bottom: 0;
+    background: #fafafa;
+    padding-top: 8px;
+    z-index: 1;
+    
+    .search-btn {
+      flex: 1;
+    }
+    
+    .clear-btn {
+      min-width: 80px;
+    }
+  }
+}
+
+.main-content {
+  padding: 16px;
+  height: 100%;
+  overflow: auto;
+  background: #f5f5f5;
+}
+
+// Page header styles
+.page-header {
+  text-align: center;
+  margin-bottom: 24px;
+  padding: 20px 0;
+  
+  .page-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 8px 0;
+  }
+  
+  .page-subtitle {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+    font-weight: 400;
+  }
+}
+
+// Menu dropdown styles
+::ng-deep .mat-menu-panel {
+  margin-top: 8px;
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+::ng-deep .mat-menu-content {
+  padding: 8px 0;
+}
+
+::ng-deep .mat-menu-item {
+  line-height: 48px;
+  height: 48px;
+  
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+// Form field styles for search sidebar
+::ng-deep .mat-form-field-appearance-outline {
+  .mat-form-field-outline {
+    border-color: #e0e0e0;
+  }
+  
+  &.mat-focused .mat-form-field-outline {
+    border-color: #1976d2;
+  }
+}
+
+::ng-deep .mat-form-field-wrapper {
+  margin-bottom: 0;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .nav-menu {
+    flex-wrap: wrap;
+    gap: 4px;
+    
+    .nav-item {
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+  }
+  
+  .search-sidebar {
+    width: 280px;
+  }
+  
+  .user-info {
+    span {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .top-toolbar {
+    padding: 0 8px;
+  }
+  
+  .nav-menu {
+    .nav-item {
+      padding: 4px 8px;
+      font-size: 12px;
+      
+      mat-icon {
+        display: none;
+      }
+    }
+  }
+  
+  .search-sidebar {
+    width: 100%;
+  }
+}

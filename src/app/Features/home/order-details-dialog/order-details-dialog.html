@@ -1,0 +1,192 @@
+<div class="order-details-dialog">
+  <mat-toolbar class="dialog-header">
+    <span class="dialog-title">Order Details</span>
+    <button mat-icon-button (click)="onClose()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="dialog-content">
+    <!-- Order Summary -->
+    <mat-card class="order-summary-card">
+      <mat-card-header>
+        <mat-card-title class="order-id">{{ order.id }}</mat-card-title>
+        <mat-card-subtitle class="order-date">{{ formatDate(order.date) }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="order-status">
+          <span class="status-label">Status:</span>
+          <span class="status-badge" [style.background-color]="getStatusColor(order.status)">
+            {{ order.status }}
+          </span>
+        </div>
+        <mat-progress-bar 
+          class="progress-bar" 
+          mode="determinate" 
+          [value]="getProgressPercentage(order.status)"
+          [style.color]="getStatusColor(order.status)">
+        </mat-progress-bar>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Customer Information -->
+    <mat-card class="customer-card">
+      <mat-card-header>
+        <mat-card-title>Customer Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="customer-info-grid">
+          <div class="info-item">
+            <mat-icon class="info-icon">person</mat-icon>
+            <div class="info-content">
+              <div class="info-label">Name</div>
+              <div class="info-value">{{ order.customer }}</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon class="info-icon">email</mat-icon>
+            <div class="info-content">
+              <div class="info-label">Email</div>
+              <div class="info-value">{{ orderDetails.customerEmail }}</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon class="info-icon">phone</mat-icon>
+            <div class="info-content">
+              <div class="info-label">Phone</div>
+              <div class="info-value">{{ orderDetails.customerPhone }}</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Shipping Information -->
+    <mat-card class="shipping-card">
+      <mat-card-header>
+        <mat-card-title>Shipping Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="shipping-grid">
+          <div class="shipping-section">
+            <h4>Shipping Address</h4>
+            <p>{{ orderDetails.shippingAddress }}</p>
+          </div>
+          <div class="shipping-section">
+            <h4>Billing Address</h4>
+            <p>{{ orderDetails.billingAddress }}</p>
+          </div>
+        </div>
+        <div class="shipping-details">
+          <div class="detail-item">
+            <mat-icon class="detail-icon">local_shipping</mat-icon>
+            <div class="detail-content">
+              <div class="detail-label">Tracking Number</div>
+              <div class="detail-value">{{ orderDetails.trackingNumber }}</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon class="detail-icon">event</mat-icon>
+            <div class="detail-content">
+              <div class="detail-label">Estimated Delivery</div>
+              <div class="detail-value">{{ formatDate(orderDetails.estimatedDelivery) }}</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <mat-icon class="detail-icon">payment</mat-icon>
+            <div class="detail-content">
+              <div class="detail-label">Payment Method</div>
+              <div class="detail-value">{{ orderDetails.paymentMethod }}</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Items -->
+    <mat-card class="items-card">
+      <mat-card-header>
+        <mat-card-title>Order Items ({{ orderDetails.items.length }})</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="items-list">
+          <div class="item" *ngFor="let item of orderDetails.items">
+            <div class="item-image">
+              <mat-icon class="placeholder-icon">image</mat-icon>
+            </div>
+            <div class="item-details">
+              <div class="item-name">{{ item.name }}</div>
+              <div class="item-sku">SKU: {{ item.sku }}</div>
+              <div class="item-quantity">Quantity: {{ item.quantity }}</div>
+            </div>
+            <div class="item-price">
+              <div class="price">${{ item.price.toFixed(2) }}</div>
+              <div class="total">${{ (item.price * item.quantity).toFixed(2) }}</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Summary -->
+    <mat-card class="summary-card">
+      <mat-card-header>
+        <mat-card-title>Order Summary</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>${{ calculateSubtotal().toFixed(2) }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (8%)</span>
+            <span>${{ calculateTax().toFixed(2) }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="summary-row total-row">
+            <span>Total</span>
+            <span>${{ calculateTotal().toFixed(2) }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Notes -->
+    <mat-card class="notes-card" *ngIf="orderDetails.orderNotes">
+      <mat-card-header>
+        <mat-card-title>Order Notes</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ orderDetails.orderNotes }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Dialog Actions -->
+  <div class="dialog-actions">
+    <button mat-stroked-button (click)="onPrintOrder()">
+      <mat-icon>print</mat-icon>
+      Print
+    </button>
+    <button mat-stroked-button (click)="onSendEmail()">
+      <mat-icon>email</mat-icon>
+      Send Email
+    </button>
+    <button mat-raised-button color="primary" (click)="onMarkAsShipped()" *ngIf="order.status === 'processing'">
+      <mat-icon>local_shipping</mat-icon>
+      Mark as Shipped
+    </button>
+    <button mat-raised-button color="primary" (click)="onMarkAsDelivered()" *ngIf="order.status === 'shipped'">
+      <mat-icon>check_circle</mat-icon>
+      Mark as Delivered
+    </button>
+    <button mat-button (click)="onClose()">
+      Close
+    </button>
+  </div>
+</div>

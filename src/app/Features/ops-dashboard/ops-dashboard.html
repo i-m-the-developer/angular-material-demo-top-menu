@@ -1,0 +1,509 @@
+<div class="ops-dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-left">
+      <form [formGroup]="dateForm">
+        <div class="fiscal-controls">
+          <mat-form-field appearance="outline" class="fiscal-input">
+            <mat-label>Fiscal Year</mat-label>
+            <input matInput formControlName="fiscalYear">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="fiscal-input">
+            <mat-label>Fiscal Period</mat-label>
+            <input matInput formControlName="fiscalPeriod">
+          </mat-form-field>
+        </div>
+        <div class="search-controls">
+          <button mat-raised-button color="primary" (click)="onSearch()" type="button">
+            Search
+          </button>
+          <button mat-raised-button color="primary" (click)="onClear()" type="button">
+            Clear
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="header-center">
+      <h1 class="dashboard-title">Operations Manager Dashboard</h1>
+    </div>
+    
+    <div class="header-right">
+      <button mat-raised-button color="accent" (click)="onExportToExcel()" type="button">
+        <mat-icon>download</mat-icon>
+        Export to Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content - 3 Column Layout -->
+  <div class="main-content">
+    <!-- Left Column - Data Cards -->
+    <div class="left-column">
+      <!-- Row 1: Invoiced/Shipped and Shipped Not Invoiced -->
+      <div class="card-row">
+        <!-- Invoiced / Shipped Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ invoicedShipped.title }}</span>
+              <button mat-icon-button (click)="invoicedShippedExpanded = !invoicedShippedExpanded" class="expand-btn">
+                <mat-icon>{{ invoicedShippedExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics (Always Visible) -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(invoicedShipped.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(invoicedShipped.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ invoicedShipped.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(invoicedShipped.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!invoicedShippedExpanded" [class.expanded]="invoicedShippedExpanded">
+            @if (invoicedShippedExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of invoicedShipped.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+
+        <!-- Shipped Not Invoiced Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ shippedNotInvoiced.title }}</span>
+              <button mat-icon-button (click)="shippedNotInvoicedExpanded = !shippedNotInvoicedExpanded" class="expand-btn">
+                <mat-icon>{{ shippedNotInvoicedExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(shippedNotInvoiced.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(shippedNotInvoiced.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ shippedNotInvoiced.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(shippedNotInvoiced.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!shippedNotInvoicedExpanded" [class.expanded]="shippedNotInvoicedExpanded">
+            @if (shippedNotInvoicedExpanded) {
+              @if (shippedNotInvoiced.organizationData && shippedNotInvoiced.organizationData.length > 0) {
+                <table class="org-table">
+                  <thead>
+                    <tr>
+                      <th>Org Code</th>
+                      <th>GP Amount</th>
+                      <th>Sales</th>
+                      <th>Margin</th>
+                      <th>Line Count</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let org of shippedNotInvoiced.organizationData">
+                      <td>{{ org.orgCode }}</td>
+                      <td>{{ formatCurrency(org.gpAmount) }}</td>
+                      <td>{{ formatCurrency(org.sales) }}</td>
+                      <td>{{ org.margin }}</td>
+                      <td>{{ formatNumber(org.lineCount) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              } @else {
+                <div class="no-data-message">No detailed data available</div>
+              }
+            }
+          </div>
+        </mat-card>
+      </div>
+
+      <!-- Row 2: Open All/Total and Open On Hold -->
+      <div class="card-row">
+        <!-- Open All / Total Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ openAllTotal.title }}</span>
+              <button mat-icon-button (click)="openAllTotalExpanded = !openAllTotalExpanded" class="expand-btn">
+                <mat-icon>{{ openAllTotalExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(openAllTotal.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(openAllTotal.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ openAllTotal.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(openAllTotal.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!openAllTotalExpanded" [class.expanded]="openAllTotalExpanded">
+            @if (openAllTotalExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of openAllTotal.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+
+        <!-- Open On Hold Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ openOnHold.title }}</span>
+              <button mat-icon-button (click)="openOnHoldExpanded = !openOnHoldExpanded" class="expand-btn">
+                <mat-icon>{{ openOnHoldExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(openOnHold.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(openOnHold.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ openOnHold.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(openOnHold.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!openOnHoldExpanded" [class.expanded]="openOnHoldExpanded">
+            @if (openOnHoldExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of openOnHold.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+      </div>
+
+      <!-- Row 3: Open Not In Building and Open Hold and Not In Building -->
+      <div class="card-row">
+        <!-- Open Not In Building Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ openNotInBuilding.title }}</span>
+              <button mat-icon-button (click)="openNotInBuildingExpanded = !openNotInBuildingExpanded" class="expand-btn">
+                <mat-icon>{{ openNotInBuildingExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(openNotInBuilding.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(openNotInBuilding.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ openNotInBuilding.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(openNotInBuilding.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!openNotInBuildingExpanded" [class.expanded]="openNotInBuildingExpanded">
+            @if (openNotInBuildingExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of openNotInBuilding.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+
+        <!-- Open Hold and Not In Building Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ openHoldNotInBuilding.title }}</span>
+              <button mat-icon-button (click)="openHoldNotInBuildingExpanded = !openHoldNotInBuildingExpanded" class="expand-btn">
+                <mat-icon>{{ openHoldNotInBuildingExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(openHoldNotInBuilding.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(openHoldNotInBuilding.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ openHoldNotInBuilding.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(openHoldNotInBuilding.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!openHoldNotInBuildingExpanded" [class.expanded]="openHoldNotInBuildingExpanded">
+            @if (openHoldNotInBuildingExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of openHoldNotInBuilding.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+      </div>
+
+      <!-- Row 4: Open GP By Destination (single card) -->
+      <div class="card-row">
+        <!-- Open GP By Destination Inco Terms Card -->
+        <mat-card class="dashboard-card">
+          <div class="card-header-section">
+            <div class="card-title-row">
+              <span class="card-title">{{ openGPByDestination.title }}</span>
+              <button mat-icon-button (click)="openGPByDestinationExpanded = !openGPByDestinationExpanded" class="expand-btn">
+                <mat-icon>{{ openGPByDestinationExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Summary Metrics -->
+          <div class="metrics-summary">
+            <div class="metric-item">
+              <div class="metric-label">GROSS PROFIT</div>
+              <div class="metric-value">{{ formatCurrency(openGPByDestination.grossProfit) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">SALES</div>
+              <div class="metric-value">{{ formatCurrency(openGPByDestination.sales) }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">MARGIN %</div>
+              <div class="metric-value">{{ openGPByDestination.margin }}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LINE COUNT</div>
+              <div class="metric-value">{{ formatNumber(openGPByDestination.lineCount) }}</div>
+            </div>
+          </div>
+          
+          <!-- Detailed Table (Collapsible) -->
+          <div class="detail-table" [class.collapsed]="!openGPByDestinationExpanded" [class.expanded]="openGPByDestinationExpanded">
+            @if (openGPByDestinationExpanded) {
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Org Code</th>
+                    <th>GP Amount</th>
+                    <th>Sales</th>
+                    <th>Margin</th>
+                    <th>Line Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let org of openGPByDestination.organizationData">
+                    <td>{{ org.orgCode }}</td>
+                    <td>{{ formatCurrency(org.gpAmount) }}</td>
+                    <td>{{ formatCurrency(org.sales) }}</td>
+                    <td>{{ org.margin }}</td>
+                    <td>{{ formatNumber(org.lineCount) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            }
+          </div>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Right Column - GP Analytics -->
+    <div class="right-column">
+      <mat-card class="dashboard-card gp-analytics-card">
+        <div class="card-header-section">
+          <div class="card-title-row">
+            <span class="card-title">GP Analytics</span>
+          </div>
+        </div>
+        
+        <div class="gp-analytics-content">
+          <!-- GP Target -->
+          <div class="gp-target-section">
+            <div class="gp-target-label">GP Target ($)</div>
+            <mat-form-field appearance="outline" class="gp-target-input">
+              <input matInput [(ngModel)]="gpTarget" type="number">
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="onSaveGPTarget()" class="save-btn">
+              Save
+            </button>
+          </div>
+          
+          <!-- Gauge Charts -->
+          <div class="gauge-container">
+            <!-- Current GP Gauge -->
+            <div class="meter-gauge">
+              <div class="gauge-title">Current GP</div>
+              <canvas id="currentGPChart" width="160" height="160"></canvas>
+              <div class="gauge-value-text">{{ formatCurrency(invoicedShipped.grossProfit) }}</div>
+              <div class="gauge-percentage-text">{{ getGaugePercentage(invoicedShipped.grossProfit, gpTarget).toFixed(1) }}%</div>
+            </div>
+            
+            <!-- Target Gauge -->
+            <div class="meter-gauge">
+              <div class="gauge-title">Target</div>
+              <canvas id="targetGPChart" width="160" height="160"></canvas>
+              <div class="gauge-value-text">{{ formatCurrency(gpTarget) }}</div>
+              <div class="gauge-percentage-text">100%</div>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

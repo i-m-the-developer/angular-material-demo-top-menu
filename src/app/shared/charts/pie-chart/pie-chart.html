@@ -1,0 +1,43 @@
+<div class="pie-chart-container">
+  @if (title) {
+  <h3 class="chart-title">{{ title }}</h3>
+  }
+  
+  <div class="chart-wrapper" [style.width.px]="width" [style.height.px]="height">
+    <svg [attr.width]="width" [attr.height]="height" class="pie-chart">
+      <!-- Pie segments -->
+      <g class="segments">
+        @for (segment of segments; track segment.label) {
+        <path
+          [attr.d]="createPath(segment)"
+          [attr.fill]="segment.color"
+          class="segment"
+          [title]="getTooltipText(segment)">
+        </path>
+        }
+      </g>
+      
+      <!-- Center circle for donut effect -->
+      <circle
+        [attr.cx]="width/2"
+        [attr.cy]="height/2"
+        [attr.r]="centerRadius"
+        fill="white"
+        class="center-circle">
+      </circle>
+    </svg>
+  </div>
+  
+  <!-- Legend -->
+  <div class="legend">
+    @for (segment of segments; track segment.label) {
+    <div class="legend-item">
+      <div class="legend-color" [style.background-color]="segment.color"></div>
+      <div class="legend-text">
+        <span class="legend-label">{{ segment.label }}</span>
+        <span class="legend-value">{{ segment.value }} ({{ segment.percentage.toFixed(1) }}%)</span>
+      </div>
+    </div>
+    }
+  </div>
+</div>

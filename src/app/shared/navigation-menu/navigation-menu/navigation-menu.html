@@ -1,0 +1,358 @@
+@if (isLoggedIn) {
+<div class="app-container">
+  <!-- Top Navigation Bar -->
+  <mat-toolbar class="top-toolbar">
+    <div class="nav-menu">
+      <!-- Home Menu with Dashboard submenu -->
+      <mat-menu #homeMenu="matMenu">
+        <a mat-menu-item routerLink="/home">Home</a>
+        <a mat-menu-item routerLink="/dashboard">Analytics Dashboard</a>
+        <a mat-menu-item routerLink="/ops-dashboard">Ops Dashboard</a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="homeMenu" class="nav-item">
+        Home
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+      
+      <!-- Sales Menu -->
+      <mat-menu #salesMenu="matMenu">
+        <a mat-menu-item routerLink="/sales">Manage Sales</a>
+        <a mat-menu-item routerLink="/sales/search-shipped-orders">Search Shipped Orders</a>
+        <a mat-menu-item routerLink="/sales/search-invoiced-orders">Search Invoiced Orders</a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="salesMenu" class="nav-item">
+        Sales
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+      
+      <!-- Users Menu -->
+      <mat-menu #usersMenu="matMenu">
+        <a mat-menu-item routerLink="/users">Manage Users</a>
+        <a mat-menu-item routerLink="/users/search-users">Search Users</a>
+        <a mat-menu-item routerLink="/users/create-users">Create Users</a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="usersMenu" class="nav-item">
+        Users
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+      
+      <!-- Inventory Menu -->
+      <mat-menu #inventoryMenu="matMenu">
+        <a mat-menu-item routerLink="/inventory">Manage Inventory</a>
+        <a mat-menu-item routerLink="/inventory/search-inventory">Search Inventory</a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="inventoryMenu" class="nav-item">
+        Inventory
+        <mat-icon>arrow_drop_down</mat-icon>
+      </button>
+    </div>
+    
+    <span class="spacer"></span>
+    
+    <div class="user-section">
+      <button mat-icon-button (click)="toggleSearchSidebar()">
+        <mat-icon>search</mat-icon>
+      </button>
+      <span class="user-info">
+        <mat-icon>account_circle</mat-icon>
+        {{ currentUser?.name || 'User' }}
+      </span>
+      <button mat-icon-button (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </mat-toolbar>
+  
+  <!-- Search Sidebar -->
+  <mat-sidenav-container class="sidebar-container">
+    <mat-sidenav #searchSidebar mode="side" [opened]="searchSidebarOpen" position="start">
+      <div class="search-sidebar" (click)="$event.stopPropagation()">
+        <mat-toolbar>
+          <span>Search</span>
+          <span class="spacer"></span>
+          <button mat-icon-button (click)="toggleSearchSidebar()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-toolbar>
+        <div class="search-content">
+          <!-- Search options will be dynamically loaded based on current page -->
+          <ng-container *ngIf="currentRoute === '/sales' || currentRoute.startsWith('/sales/')">
+            <h3>Sales Search</h3>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Order ID</mat-label>
+              <input matInput placeholder="Enter order ID">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Customer Name</mat-label>
+              <input matInput placeholder="Enter customer name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Customer Email</mat-label>
+              <input matInput placeholder="Enter customer email">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Customer Phone</mat-label>
+              <input matInput placeholder="Enter phone number">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Product Name</mat-label>
+              <input matInput placeholder="Enter product name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Product SKU</mat-label>
+              <input matInput placeholder="Enter product SKU">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Order Status</mat-label>
+              <mat-select>
+                <mat-option value="">All Status</mat-option>
+                <mat-option value="pending">Pending</mat-option>
+                <mat-option value="processing">Processing</mat-option>
+                <mat-option value="shipped">Shipped</mat-option>
+                <mat-option value="delivered">Delivered</mat-option>
+                <mat-option value="cancelled">Cancelled</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Payment Status</mat-label>
+              <mat-select>
+                <mat-option value="">All Payment Status</mat-option>
+                <mat-option value="pending">Pending</mat-option>
+                <mat-option value="paid">Paid</mat-option>
+                <mat-option value="failed">Failed</mat-option>
+                <mat-option value="refunded">Refunded</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Order Amount Min</mat-label>
+              <input matInput type="number" placeholder="0.00">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Order Amount Max</mat-label>
+              <input matInput type="number" placeholder="999999.99">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Date From</mat-label>
+              <input matInput [matDatepicker]="salesDateFrom" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="salesDateFrom"></mat-datepicker-toggle>
+              <mat-datepicker #salesDateFrom></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Date To</mat-label>
+              <input matInput [matDatepicker]="salesDateTo" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="salesDateTo"></mat-datepicker-toggle>
+              <mat-datepicker #salesDateTo></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Shipping Method</mat-label>
+              <mat-select>
+                <mat-option value="">All Methods</mat-option>
+                <mat-option value="standard">Standard</mat-option>
+                <mat-option value="express">Express</mat-option>
+                <mat-option value="overnight">Overnight</mat-option>
+                <mat-option value="international">International</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Tracking Number</mat-label>
+              <input matInput placeholder="Enter tracking number">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Sales Representative</mat-label>
+              <input matInput placeholder="Enter sales rep name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Region</mat-label>
+              <mat-select>
+                <mat-option value="">All Regions</mat-option>
+                <mat-option value="north">North</mat-option>
+                <mat-option value="south">South</mat-option>
+                <mat-option value="east">East</mat-option>
+                <mat-option value="west">West</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </ng-container>
+          
+          <ng-container *ngIf="currentRoute === '/users' || currentRoute.startsWith('/users/')">
+            <h3>User Search</h3>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>User Name</mat-label>
+              <input matInput placeholder="Enter user name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Email</mat-label>
+              <input matInput placeholder="Enter email">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Phone</mat-label>
+              <input matInput placeholder="Enter phone number">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Role</mat-label>
+              <mat-select>
+                <mat-option value="">All Roles</mat-option>
+                <mat-option value="admin">Admin</mat-option>
+                <mat-option value="manager">Manager</mat-option>
+                <mat-option value="user">User</mat-option>
+                <mat-option value="guest">Guest</mat-option>
+                <mat-option value="super_admin">Super Admin</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Status</mat-label>
+              <mat-select>
+                <mat-option value="">All Status</mat-option>
+                <mat-option value="active">Active</mat-option>
+                <mat-option value="inactive">Inactive</mat-option>
+                <mat-option value="suspended">Suspended</mat-option>
+                <mat-option value="pending">Pending</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Department</mat-label>
+              <mat-select>
+                <mat-option value="">All Departments</mat-option>
+                <mat-option value="sales">Sales</mat-option>
+                <mat-option value="marketing">Marketing</mat-option>
+                <mat-option value="engineering">Engineering</mat-option>
+                <mat-option value="hr">HR</mat-option>
+                <mat-option value="finance">Finance</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Location</mat-label>
+              <input matInput placeholder="Enter location">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Join Date From</mat-label>
+              <input matInput [matDatepicker]="userJoinFrom" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="userJoinFrom"></mat-datepicker-toggle>
+              <mat-datepicker #userJoinFrom></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Join Date To</mat-label>
+              <input matInput [matDatepicker]="userJoinTo" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="userJoinTo"></mat-datepicker-toggle>
+              <mat-datepicker #userJoinTo></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Last Login From</mat-label>
+              <input matInput [matDatepicker]="loginFrom" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="loginFrom"></mat-datepicker-toggle>
+              <mat-datepicker #loginFrom></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Last Login To</mat-label>
+              <input matInput [matDatepicker]="loginTo" placeholder="Select date">
+              <mat-datepicker-toggle matSuffix [for]="loginTo"></mat-datepicker-toggle>
+              <mat-datepicker #loginTo></mat-datepicker>
+            </mat-form-field>
+          </ng-container>
+          
+          <ng-container *ngIf="currentRoute === '/inventory' || currentRoute.startsWith('/inventory/')">
+            <h3>Inventory Search</h3>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Product Name</mat-label>
+              <input matInput placeholder="Enter product name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>SKU</mat-label>
+              <input matInput placeholder="Enter SKU">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Barcode</mat-label>
+              <input matInput placeholder="Enter barcode">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Category</mat-label>
+              <mat-select>
+                <mat-option value="">All Categories</mat-option>
+                <mat-option value="electronics">Electronics</mat-option>
+                <mat-option value="clothing">Clothing</mat-option>
+                <mat-option value="food">Food</mat-option>
+                <mat-option value="furniture">Furniture</mat-option>
+                <mat-option value="toys">Toys</mat-option>
+                <mat-option value="books">Books</mat-option>
+                <mat-option value="sports">Sports</mat-option>
+                <mat-option value="beauty">Beauty</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Subcategory</mat-label>
+              <input matInput placeholder="Enter subcategory">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Brand</mat-label>
+              <input matInput placeholder="Enter brand name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Supplier</mat-label>
+              <input matInput placeholder="Enter supplier name">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Stock Status</mat-label>
+              <mat-select>
+                <mat-option value="">All Status</mat-option>
+                <mat-option value="in-stock">In Stock</mat-option>
+                <mat-option value="out-of-stock">Out of Stock</mat-option>
+                <mat-option value="low-stock">Low Stock</mat-option>
+                <mat-option value="discontinued">Discontinued</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Min Stock Level</mat-label>
+              <input matInput type="number" placeholder="0">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Max Stock Level</mat-label>
+              <input matInput type="number" placeholder="999999">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Price Min</mat-label>
+              <input matInput type="number" placeholder="0.00">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Price Max</mat-label>
+              <input matInput type="number" placeholder="999999.99">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Weight Min</mat-label>
+              <input matInput type="number" placeholder="0.00">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Weight Max</mat-label>
+              <input matInput type="number" placeholder="9999.99">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Warehouse Location</mat-label>
+              <input matInput placeholder="Enter warehouse location">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Storage Zone</mat-label>
+              <mat-select>
+                <mat-option value="">All Zones</mat-option>
+                <mat-option value="zone-a">Zone A</mat-option>
+                <mat-option value="zone-b">Zone B</mat-option>
+                <mat-option value="zone-c">Zone C</mat-option>
+                <mat-option value="zone-d">Zone D</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </ng-container>
+          
+          <div class="search-actions">
+            <button mat-raised-button color="primary" class="search-btn">Search</button>
+            <button mat-button class="clear-btn">Clear</button>
+          </div>
+        </div>
+      </div>
+    </mat-sidenav>
+    <mat-sidenav-content>
+      <div class="main-content" (click)="onMainContentClick($event)">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
+} @else {
+<router-outlet></router-outlet>
+}

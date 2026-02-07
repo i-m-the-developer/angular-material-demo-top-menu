@@ -1,0 +1,135 @@
+<div class="bar-chart-container">
+  @if (title) {
+  <h3 class="chart-title">{{ title }}</h3>
+  }
+  
+  <div class="chart-wrapper" [style.width.px]="width" [style.height.px]="height">
+    <svg [attr.width]="width" [attr.height]="height" class="bar-chart">
+      <!-- Grid lines -->
+      @if (orientation === 'vertical') {
+      <g class="grid">
+        @for (value of [maxValue * 0.25, maxValue * 0.5, maxValue * 0.75, maxValue]; track value) {
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue)"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue)"
+          class="grid-line">
+        </line>
+        }
+      </g>
+      }
+      
+      <!-- Axes -->
+      <g class="axes">
+        <!-- Y-axis (for vertical) or X-axis (for horizontal) -->
+        @if (orientation === 'vertical') {
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="padding.top"
+          [attr.x2]="padding.left"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+        <!-- X-axis -->
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="height - padding.bottom"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+        } @else {
+        <!-- X-axis (for horizontal) -->
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="height - padding.bottom"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+        <!-- Y-axis -->
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="padding.top"
+          [attr.x2]="padding.left"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+        }
+      </g>
+      
+      <!-- Y-axis labels (for vertical) -->
+      @if (orientation === 'vertical') {
+      <g class="y-labels">
+        @for (value of [maxValue * 0.25, maxValue * 0.5, maxValue * 0.75, maxValue]; track value) {
+        <text
+          [attr.x]="padding.left - 10"
+          [attr.y]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue) + 5"
+          class="axis-label"
+          text-anchor="end">
+          {{ formatValue(value) }}
+        </text>
+        }
+      </g>
+      }
+      
+      <!-- Bars -->
+      <g class="bars">
+        @for (bar of chartData; track bar.label) {
+        <rect
+          [attr.x]="bar.x"
+          [attr.y]="bar.y"
+          [attr.width]="bar.width"
+          [attr.height]="bar.height"
+          [attr.fill]="bar.color"
+          class="bar"
+          [title]="getTooltipText(bar)">
+        </rect>
+        
+        <!-- Value labels on top of bars -->
+        @if (orientation === 'vertical') {
+        <text
+          [attr.x]="bar.x + bar.width / 2"
+          [attr.y]="bar.y - 5"
+          class="bar-value"
+          text-anchor="middle">
+          {{ formatValue(bar.value) }}
+        </text>
+        } @else {
+        <text
+          [attr.x]="bar.x + bar.width + 5"
+          [attr.y]="bar.y + bar.height / 2 + 5"
+          class="bar-value"
+          text-anchor="start">
+          {{ formatValue(bar.value) }}
+        </text>
+        }
+        }
+      </g>
+      
+      <!-- X-axis labels -->
+      <g class="x-labels">
+        @for (bar of chartData; track bar.label) {
+        @if (orientation === 'vertical') {
+        <text
+          [attr.x]="bar.x + bar.width / 2"
+          [attr.y]="height - padding.bottom + 20"
+          class="axis-label"
+          text-anchor="middle">
+          {{ bar.label }}
+        </text>
+        } @else {
+        <text
+          [attr.x]="bar.x + bar.width / 2"
+          [attr.y]="height - padding.bottom + 20"
+          class="axis-label"
+          text-anchor="middle">
+          {{ bar.label }}
+        </text>
+        }
+        }
+      </g>
+    </svg>
+  </div>
+</div>

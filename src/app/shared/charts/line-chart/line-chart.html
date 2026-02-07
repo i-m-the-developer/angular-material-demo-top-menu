@@ -1,0 +1,114 @@
+<div class="line-chart-container">
+  @if (title) {
+  <h3 class="chart-title">{{ title }}</h3>
+  }
+  
+  <div class="chart-wrapper" [style.width.px]="width" [style.height.px]="height">
+    <svg [attr.width]="width" [attr.height]="height" class="line-chart">
+      <!-- Grid lines -->
+      <g class="grid">
+        @for (value of getGridLines(); track $index) {
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue)"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue)"
+          class="grid-line">
+        </line>
+        }
+      </g>
+      
+      <!-- Axes -->
+      <g class="axes">
+        <!-- Y-axis -->
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="padding.top"
+          [attr.x2]="padding.left"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+        
+        <!-- X-axis -->
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="height - padding.bottom"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="height - padding.bottom"
+          class="axis">
+        </line>
+      </g>
+      
+      <!-- Y-axis labels -->
+      <g class="y-labels">
+        @for (value of getGridLines(); track $index) {
+        <text
+          [attr.x]="padding.left - 10"
+          [attr.y]="padding.top + (height - padding.top - padding.bottom) * (1 - value / maxValue) + 5"
+          class="axis-label"
+          text-anchor="end">
+          {{ formatValue(value) }}
+        </text>
+        }
+      </g>
+      
+      <!-- X-axis labels -->
+      <g class="x-labels">
+        @for (point of chartData; track point.label) {
+        <text
+          [attr.x]="point.x"
+          [attr.y]="height - padding.bottom + 20"
+          class="axis-label"
+          text-anchor="middle">
+          {{ point.label }}
+        </text>
+        }
+      </g>
+      
+      <!-- Area under the line -->
+      @if (chartData.length > 1) {
+      <path
+        [attr.d]="createAreaPath()"
+        fill="url(#gradient)"
+        opacity="0.3"
+        class="area">
+      </path>
+      }
+      
+      <!-- Line -->
+      @if (chartData.length > 1) {
+      <path
+        [attr.d]="createPath()"
+        [attr.stroke]="color"
+        stroke-width="2"
+        fill="none"
+        class="line">
+      </path>
+      }
+      
+      <!-- Data points -->
+      <g class="points">
+        @for (point of chartData; track point.label) {
+        <circle
+          [attr.cx]="point.x"
+          [attr.cy]="point.y"
+          r="4"
+          [attr.fill]="color"
+          stroke="white"
+          stroke-width="2"
+          class="data-point"
+          [title]="getTooltipText(point)">
+        </circle>
+        }
+      </g>
+      
+      <!-- Gradient definition -->
+      <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" [attr.stop-color]="color" stop-opacity="0.3" />
+          <stop offset="100%" [attr.stop-color]="color" stop-opacity="0.05" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+</div>

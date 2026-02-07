@@ -1,0 +1,146 @@
+<div class="search-container">
+  <div class="page-header">
+    <h1 class="page-title">Advanced Inventory Search</h1>
+    <p class="page-subtitle">Find and manage inventory items with powerful filters</p>
+  </div>
+
+  <!-- Selection Summary Card -->
+  @if (getSelectedCount() > 0) {
+  <mat-card class="selection-summary-card" style="margin-bottom: 16px;">
+    <mat-card-content>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <strong>{{ getSelectedCount() }} items selected</strong>
+          <span style="margin-left: 16px; color: #666;">
+            Total Value: ${{ getTotalValue().toFixed(2) }}
+          </span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button mat-stroked-button [disabled]="getSelectedCount() === 0" (click)="bulkExport()" 
+                  [matTooltip]="getSelectedCount() > 0 ? `Export ${getSelectedCount()} selected items` : 'Select items to export'">
+            <mat-icon>download</mat-icon>
+            Export Selected
+          </button>
+          <button mat-stroked-button color="warn" (click)="bulkDelete()">
+            <mat-icon>delete</mat-icon>
+            Delete Selected
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+  }
+
+  <!-- Column Selector Dialog -->
+  @if (showColumnSelector) {
+  <mat-dialog-container>
+    <mat-dialog-content class="column-selector-dialog">
+      <h2 mat-dialog-title>Select Columns to Display</h2>
+      <div class="column-selector-content">
+        <div class="column-selector-grid">
+          @for (column of allColumns; track column.id) {
+            <mat-checkbox 
+              [checked]="selectedColumns.has(column.id)"
+              (change)="toggleColumn(column.id)"
+              class="column-checkbox">
+              {{ column.label }}
+            </mat-checkbox>
+          }
+        </div>
+      </div>
+      <mat-dialog-actions align="end">
+        <button mat-button (click)="resetColumns()">Reset to Default</button>
+        <button mat-button (click)="toggleColumnSelector()" mat-dialog-close>Done</button>
+      </mat-dialog-actions>
+    </mat-dialog-content>
+  </mat-dialog-container>
+
+  <mat-card class="results-card">
+    <mat-card-header>
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <mat-card-title>Results ({{ dataSource.data.length }} items)</mat-card-title>
+        <div style="display: flex; gap: 8px;">
+          <button mat-raised-button color="primary" (click)="exportToExcel()">
+            <mat-icon>download</mat-icon>
+            Export All
+          </button>
+          <button mat-icon-button (click)="toggleColumnSelector()">
+            <mat-icon>view_column</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" #sort="matSort" matSort class="results-table">
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox (change)="$event ? masterToggle() : null" 
+                            [checked]="isAllSelected()" 
+                            [indeterminate]="isAllSelected() && !isAllSelected()"
+                            [aria-label]="checkboxLabel()">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox (click)="$event.stopPropagation()" 
+                            (change)="$event ? selection.toggle(row) : null"
+                            [checked]="selection.isSelected(row)"
+                            [aria-label]="checkboxLabel(row)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Dynamic Columns -->
+          @for (column of allColumns; track column.id) {
+            @if (selectedColumns.has(column.id)) {
+              <ng-container matColumnDef="{{ column.id }}">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.label }}</th>
+                <td mat-cell *matCellDef="let item">{{ getColumnValue(item, column.id) }}</td>
+              </ng-container>
+            }
+          }
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let item">
+              <button mat-icon-button [matMenuTriggerFor]="rowMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #rowMenu="matMenu">
+                <div mat-menu-item (click)="editItem(item)">
+                  <mat-icon>edit</mat-icon>
+                  Edit
+                </div>
+                <div mat-menu-item (click)="duplicateItem(item)">
+                  <mat-icon>content_copy</mat-icon>
+                  Duplicate
+                </div>
+                <hr style="margin: 8px 0; border: none; border-top: 1px solid #e0e0e0;">
+                <div mat-menu-item (click)="deleteItem(item)" style="color: #f44336;">
+                  <mat-icon>delete</mat-icon>
+                  Delete
+                </div>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-container">
+        <mat-paginator 
+          #paginator
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          [pageSize]="10"
+          showFirstLastButtons
+          aria-label="Select page of inventory items">
+        </mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}
